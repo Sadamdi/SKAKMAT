@@ -92,11 +92,14 @@ function lencana(orang) {
   return e;
 }
 // Lencana + nama + gaya. Gaya ditulis sebagai teks, jadi pembedanya tidak hanya warna.
-function namaDm(orang, tambahan = "", denganGaya = true) {
+function namaDm(orang, tambahan = "", bertingkat = false) {
   const w = el("span", `nama-dm ${kelasDm(orang.id)}`);
-  w.append(lencana(orang), el("span", "", orang.nama + tambahan));
-  if (denganGaya && orang.gaya_nama) w.append(el("span", "tag-gaya", orang.gaya_nama));
-  if (orang.ketua) w.append(el("span", "tag-gaya tag-ketua", "Ketua"));
+  const profil = bertingkat ? el("span", "profil-dm") : w;
+  w.append(lencana(orang));
+  profil.append(el("span", "", orang.nama + tambahan));
+  if (orang.gaya_nama) profil.append(el("span", "tag-gaya", orang.gaya_nama));
+  if (orang.ketua) profil.append(el("span", "tag-gaya tag-ketua", "Ketua"));
+  if (bertingkat) w.append(profil);
   return w;
 }
 
@@ -177,7 +180,8 @@ function gambarPapan(fen, sorot = {}) {
 // Kelas dan label tiap petak sesuai keadaan pilihan. Hanya bidak yang bisa bergerak (dan, setelah
 // memilih, petak tujuannya) yang bisa dicapai dengan Tab.
 function perbaruiTanda() {
-  const isi = isiFen(tampilan.fen);
+  const { fen, sorot } = tampilan;
+  const isi = isiFen(fen);
   const tujuan = pilih && gerak[pilih] ? gerak[pilih] : [];
   $("papan").querySelectorAll(".petak").forEach((b) => {
     const sq = b.dataset.sq;
@@ -193,6 +197,8 @@ function perbaruiTanda() {
     else if (t) label += `, tujuan sah: ${t.san}`;
     else if (bisa) label += ", dapat digerakkan";
     if (b.classList.contains("terakhir")) label += ", langkah terakhir";
+    const pengusul = sorot.tanda?.[sq];
+    if (pengusul) label += `, usulan dari ${pengusul.map((p) => p.nama).join(", ")}`;
     b.setAttribute("aria-label", label);
     if (bisa) b.setAttribute("aria-pressed", String(sq === pilih)); else b.removeAttribute("aria-pressed");
   });
@@ -250,8 +256,8 @@ function klikPetak(sq, keyboard) {
 
 function alasanTidakInteraktif() {
   if (!data.server.python_chess) return "Server tidak bisa memeriksa langkah (python-chess tidak terpasang), jadi papan hanya bisa dilihat.";
-  if (data.kasus.selesai || (data.konsensus && data.konsensus.akhir)) return "Permainan sudah selesai. Tekan Ronde baru untuk bermain lagi.";
-  if (animasiPapanJalan) return "Sedang memperlihatkan langkah ronde sebelumnya…";
+  if (data.kasus.selesai || (data.konsensus && data.konsensus.akhir)) return "Permainan sudah selesai. Pilih Permainan baru di menu untuk bermain lagi.";
+  if (animasiPapan) return "Sedang memperlihatkan langkah ronde sebelumnya…";
   return "Semua anggota sudah dinilai. Menunggu Ketua menjalankan konsensus.";
 }
 
@@ -268,7 +274,7 @@ async function kirimUsulan(t) {
     } else if (j.galat_penilaian) {
       pesanPapan(`Usulan ${j.usulan.san} tersimpan, tapi penilaian individual gagal dibuat: ${j.galat_penilaian}`, true);
     } else {
-      pesanPapan(`Usulan ${j.usulan.san} terkirim. Masih bisa diganti dengan menggerakkan bidak lain sampai semua anggota mengusulkan.`);
+      pesanPapan(`Usulan ${j.usulan.san} terkirim.`);
     }
     await muat(true);
   } catch (e) {
@@ -341,6 +347,16 @@ const uciKe = (u) => [u.slice(0, 2), u.slice(2, 4)];
 function fenSekarang() {
   return data.konsensus ? data.konsensus.fen_setelah : data.kasus.fen;
 }
+
+function tandaUsulan(alternatif) {
+  const tanda = {};
+  alternatif.forEach((a) => {
+    const ke = uciKe(a.uci)[1];
+    tanda[ke] = (tanda[ke] || []).concat(a.pengusul.map(orangDenganId));
+  });
+  return tanda;
+}
+
 function sorotSekarang() {
   const sorot = { usul: {} };
   const h = data.hasil_terakhir;
@@ -352,7 +368,29 @@ function sorotSekarang() {
   if (data.usulan_saya && !data.konsensus) {
     uciKe(data.usulan_saya.uci).forEach((sq) => { sorot.usul[sq] = kelasDm(data.pengguna.id); });
   }
+  if (data.penilaian) sorot.tanda = tandaUsulan(data.penilaian.alternatif);
   return sorot;
+}
+
+let tandaRiwayat = "";
+
+function renderRiwayat(riwayat, konsensus) {
+  const langkah = konsensus ? [...riwayat, konsensus.pemenang.san] : riwayat;
+  const tanda = langkah.join(" ");
+  if (tanda === tandaRiwayat) return;
+  tandaRiwayat = tanda;
+  const wadah = $("wadahRiwayat");
+  wadah.classList.toggle("sembunyi", !langkah.length);
+  $("riwayatKosong").classList.toggle("sembunyi", !!langkah.length);
+  if (!langkah.length) return;
+
+  const baris = [];
+  for (let i = 0; i < langkah.length; i += 2) {
+    baris.push([i / 2 + 1, langkah[i], langkah[i + 1] ?? "—"]);
+  }
+  tabel($("riwayat"), "Riwayat langkah", ["Giliran", "Putih", "Hitam"], baris,
+    (i) => i === baris.length - 1 ? "langkah-terbaru" : "");
+  wadah.scrollTop = wadah.scrollHeight;
 }
 
 function renderRonde() {
@@ -361,52 +399,72 @@ function renderRonde() {
   $("identitasAkun").className = `nama-dm ${kelasDm(pengguna.id)}`;
   $("judulRonde").textContent = `Permainan ${kasus.permainan} · Ronde ${kasus.nomor}`;
   const pt = data.pertandingan;
-  $("infoMatch").replaceChildren(el("strong", "", pt.nama), ` · ${pt.publik ? "publik" : "privat"} · kode ${pt.kode} · ${pt.anggota.length} dari 3 pemain · Ketua: ${pt.ketua || "-"}`);
+  $("infoMatch").textContent = pt.nama;
+  $("jenisMatch").textContent = pt.publik ? "Publik" : "Privat";
+  $("kodeMatch").textContent = pt.kode;
+  $("jumlahPemain").textContent = `${pt.anggota.length} dari 3`;
   const akhir = kasus.selesai || (data.konsensus && data.konsensus.akhir);
-  $("giliran").textContent = akhir ? "Permainan selesai" : `Tim Anda: ${kasus.sisi_tim}, giliran melangkah`;
+  $("giliran").textContent = animasiPapan ? "Memutar langkah"
+    : akhir ? "Permainan selesai"
+    : data.penilaian ? "Usulan terkunci"
+    : `Tim Anda: ${kasus.sisi_tim}, giliran melangkah`;
   $("selesai").classList.toggle("sembunyi", !akhir);
-  $("selesai").textContent = akhir ? `${akhir} Tekan Ronde baru untuk bermain lagi dari posisi awal.` : "";
-  $("riwayat").textContent = data.konsensus
-    ? `${kasus.riwayat_teks} ${kasus.riwayat.length % 2 === 0 ? `${kasus.riwayat.length / 2 + 1}. ` : ""}${data.konsensus.pemenang.san}`
-    : kasus.riwayat_teks || "(belum ada langkah)";
+  $("selesai").textContent = akhir ? `${akhir} Pilih Permainan baru di menu untuk bermain lagi dari posisi awal.` : "";
+  renderRiwayat(kasus.riwayat, data.konsensus);
 
   // usulan sendiri
-  const us = $("usulanSaya");
-  if (akhir) us.textContent = "Tidak ada ronde yang berjalan.";
-  else if (data.usulan_saya) {
-    us.replaceChildren("Anda mengusulkan ", el("strong", "", data.usulan_saya.san),
-      data.semua_sudah ? "." : ". Bisa diganti dengan menggerakkan bidak lain sampai semua anggota mengusulkan.");
-  } else us.textContent = "Belum. Gerakkan satu bidak putih di papan untuk mengusulkan langkah.";
+  const usulan = akhir ? null : data.usulan_saya;
+  const terkunci = !!data.penilaian;
+  $("usulanSaya").classList.toggle("terkirim", !!usulan);
+  $("langkahSaya").classList.toggle("sembunyi", !usulan);
+  $("langkahSaya").textContent = usulan?.san ?? "";
+  $("statusUsulan").textContent = akhir ? "Tidak ada usulan aktif"
+    : !usulan ? "Belum ada usulan"
+    : terkunci ? "Usulan terkunci" : "Usulan terkirim";
+  $("petunjukUsulan").textContent = akhir || terkunci ? "" : usulan
+    ? "Usulan bisa diganti sampai penilaian selesai."
+    : "Pilih bidak putih dan petak tujuan di papan.";
 
   // status tim
   const st = $("status");
   st.replaceChildren();
   data.peserta.forEach((p) => {
     const li = el("li", kelasDm(p.id));
-    li.append(namaDm(p, p.id === pengguna.id ? " (Anda)" : ""));
-    li.append(el("span", p.sudah ? "ok" : "tunggu", p.sudah ? "✓ sudah mengusulkan" : "○ belum mengusulkan"));
+    const saya = p.id === pengguna.id;
+    if (saya) li.classList.add("milik-saya");
+    li.append(namaDm(p, saya ? " (Anda)" : "", true));
+    if (p.sudah || !akhir) {
+      li.append(el("span", p.sudah ? "status-usulan terkirim" : "status-usulan", p.sudah ? "Terkirim" : "Menunggu"));
+    }
     st.append(li);
   });
-  const belum = data.peserta.filter((p) => !p.sudah);
-  const rs = $("ringkasStatus");
-  if (akhir) rs.textContent = "Permainan selesai.";
-  else if (belum.length) {
-    rs.replaceChildren("Menunggu usulan dari: ");
-    belum.forEach((p, i) => { if (i) rs.append(", "); rs.append(namaDm(p, "", false)); });
-    rs.append(".");
-  } else rs.textContent = data.penilaian ? "Semua anggota sudah dinilai; menunggu Ketua menjalankan konsensus." : "Semua anggota sudah mengusulkan.";
-  rs.classList.toggle("tunggu-kotak", !akhir && belum.length > 0);
+  const terkirim = data.peserta.filter((p) => p.sudah).length;
+  const total = data.peserta.length;
+  const progres = $("progresTim");
+  progres.max = total;
+  progres.value = terkirim;
+  progres.setAttribute("aria-valuetext", `${terkirim} dari ${total} usulan terkirim`);
+  progres.classList.toggle("sembunyi", !!akhir);
+  const ringkas = akhir ? "" : `${terkirim}/${total} usulan`;
+  if ($("ringkasStatus").textContent !== ringkas) $("ringkasStatus").textContent = ringkas;
+  const tahap = akhir || !data.penilaian ? "" : data.bisa_konsensus
+    ? "Penilaian selesai. Siap menjalankan voting Borda."
+    : "Penilaian selesai. Menunggu Ketua menjalankan konsensus.";
+  if ($("tahapTim").textContent !== tahap) $("tahapTim").textContent = tahap;
+  $("petunjukPengusul").classList.toggle("sembunyi", !data.penilaian);
 
   // papan: hanya digambar ulang bila ada yang berubah, supaya pilihan & fokus tidak hilang saat penyegaran
   gerak = {};
   (data.langkah_sah || []).forEach((m) => { (gerak[m.dari] = gerak[m.dari] || []).push(m); });
-  interaktif = data.langkah_sah.length > 0 && !animasiPapanJalan;
+  interaktif = data.langkah_sah.length > 0 && !animasiPapan;
   if (pilih && !gerak[pilih]) pilih = null;
-  const tanda = JSON.stringify([fenSekarang(), sorotSekarang(), interaktif]);
-  if (!animasiPapanJalan && tanda !== tandaPapan) {
+  const fen = fenSekarang();
+  const sorot = sorotSekarang();
+  const tanda = JSON.stringify([fen, sorot, interaktif]);
+  if (!animasiPapan && tanda !== tandaPapan) {
     tandaPapan = tanda;
-    gambarPapan(fenSekarang(), sorotSekarang());
-  } else if (!animasiPapanJalan) perbaruiTanda();
+    gambarPapan(fen, sorot);
+  } else if (!animasiPapan) perbaruiTanda();
   if (!data.server.python_chess) pesanPapan(alasanTidakInteraktif(), true);
   renderIndividual();
 }
@@ -419,10 +477,8 @@ function renderIndividual() {
   $("kartuIndividual").classList.toggle("sembunyi", !pen);
   $("btnMundur").classList.toggle("sembunyi", !data.bisa_mundur);
   $("btnKonsensus").classList.toggle("sembunyi", !pen || !data.bisa_konsensus);
-  $("ketKonsensus").classList.toggle("sembunyi", !pen || !data.bisa_konsensus);
   if (!pen) { tandaIndividual = ""; return; }
   const ketua = data.peserta.find((p) => p.ketua);
-  $("ketKonsensus").textContent = "Semua anggota sudah dinilai. Tekan tombol di atas untuk memutuskan langkah kelompok dengan voting Borda.";
   $("infoKonsensus").textContent = data.bisa_konsensus
     ? "Semua anggota sudah dinilai. Sebagai Ketua (jabatan tertinggi), Anda menjalankan voting Borda untuk memutuskan langkah kelompok."
     : `Semua anggota sudah dinilai. Menunggu Ketua (${ketua ? ketua.nama : "-"}) menjalankan konsensus.`;
@@ -470,41 +526,82 @@ function renderIndividual() {
 // Bila hasil ronde baru masuk saat halaman terbuka: tampilkan usulan di posisi lama, lalu langkah
 // pemenang, lalu balasan lawan. Kurangi gerakan: langsung posisi akhir.
 let tandaHasilPapan = null;
-let animasiPapanJalan = false;
-let pewaktuPapan = [];
-const JEDA_PAPAN = 1300;
+let animasiPapan = null;
+const DURASI_BIDAK = 320;
 
-function mungkinAnimasiPapan() {
+function hentikanAnimasiPapan() {
+  if (!animasiPapan) return;
+  animasiPapan.gerakan.forEach((gerak) => gerak.cancel());
+  animasiPapan = null;
+  tandaPapan = "";
+}
+
+function selesaikanAnimasiPapan() {
+  const ringkas = animasiPapan.ringkas;
+  hentikanAnimasiPapan();
+  renderRonde();
+  pesanPapan(ringkas);
+}
+
+function geserBidak(dari, ke) {
+  const papan = $("papan");
+  const asal = papan.querySelector(`[data-sq="${dari}"]`);
+  const tujuan = papan.querySelector(`[data-sq="${ke}"]`);
+  const bidak = asal?.querySelector(".bidak");
+  if (!bidak || !tujuan) return null;
+  const awal = asal.getBoundingClientRect();
+  const akhir = tujuan.getBoundingClientRect();
+  if (!awal.width || !awal.height) return null;
+  // Satu petak adalah seperdelapan lebar papan. Jarak ikut ukuran papan saat layar berubah.
+  const x = Math.round((akhir.left - awal.left) / awal.width) * 12.5;
+  const y = Math.round((akhir.top - awal.top) / awal.height) * 12.5;
+  asal.classList.add("meluncur");
+  return bidak.animate({ transform: ["translate(0, 0)", `translate(${x}cqi, ${y}cqi)`] }, {
+    duration: DURASI_BIDAK, easing: "ease-out", fill: "forwards",
+  });
+}
+
+async function putarLangkahPapan(putaran, langkah, jeda) {
+  await new Promise((selesai) => setTimeout(selesai, jeda));
+  if (animasiPapan !== putaran) return false;
+  const [dari, ke] = uciKe(langkah.uci);
+  const gerakan = [geserBidak(dari, ke)];
+  const san = langkah.san.replace(/[+#]$/, "");
+  if (san === "O-O" || san === "O-O-O") {
+    const baris = dari[1];
+    gerakan.push(san === "O-O" ? geserBidak("h" + baris, "f" + baris) : geserBidak("a" + baris, "d" + baris));
+  }
+  putaran.gerakan = gerakan.filter(Boolean);
+  await Promise.allSettled(putaran.gerakan.map((gerak) => gerak.finished));
+  return animasiPapan === putaran;
+}
+
+async function mungkinAnimasiPapan() {
   const h = data.hasil_terakhir;
   const id = h ? String(h.kasus_id) : "-";
   const awal = tandaHasilPapan === null;
   if (id === tandaHasilPapan) return;
   tandaHasilPapan = id;
-  if (awal || !h) return;
-  pewaktuPapan.forEach(clearTimeout);
-  pewaktuPapan = [];
+  hentikanAnimasiPapan();
+  if (awal || !h || h.fen_sebelum !== tampilan?.fen) return;
   const ringkas = `Ronde ${h.nomor} dinilai: kelompok memainkan ${h.pemenang.san}` + (h.lawan ? `, lawan membalas ${h.lawan.san}.` : ".");
-  if (gerakDikurangi.matches) { pesanPapan(ringkas); return; }
-  animasiPapanJalan = true;
+  if (gerakDikurangi.matches || typeof Element.prototype.animate !== "function") { pesanPapan(ringkas); return; }
+  const putaran = { gerakan: [], ringkas };
+  animasiPapan = putaran;
   interaktif = false;
   pilih = null;
-  const tanda = {};
-  h.alternatif.forEach((a) => {
-    const ke = uciKe(a.uci)[1];
-    tanda[ke] = (tanda[ke] || []).concat(a.pengusul.map(orangDenganId));
-  });
-  gambarPapan(h.fen_sebelum, { tanda });
+  gambarPapan(h.fen_sebelum, { tanda: tandaUsulan(h.alternatif) });
   pesanPapan(`Ronde ${h.nomor}: usulan ${h.alternatif.map((a) => a.san).join(", ")}.`);
-  pewaktuPapan.push(setTimeout(() => {
-    gambarPapan(h.fen_setelah, { terakhir: uciKe(h.pemenang.uci) });
-    pesanPapan(`Keputusan kelompok (Borda): ${h.pemenang.san}.`);
-  }, JEDA_PAPAN));
-  pewaktuPapan.push(setTimeout(() => {
-    animasiPapanJalan = false;
-    tandaPapan = "";
-    renderRonde();
-    pesanPapan(ringkas);
-  }, JEDA_PAPAN * (h.lawan ? 2 : 1)));
+  try {
+    if (!(await putarLangkahPapan(putaran, h.pemenang, 420))) return;
+    if (h.lawan) {
+      gambarPapan(h.fen_setelah, { terakhir: uciKe(h.pemenang.uci) });
+      pesanPapan(`Keputusan kelompok (Borda): ${h.pemenang.san}.`);
+      await putarLangkahPapan(putaran, h.lawan, 280);
+    }
+  } finally {
+    if (animasiPapan === putaran) selesaikanAnimasiPapan();
+  }
 }
 
 // ------------------------------------------------------------------ hasil penilaian
@@ -757,9 +854,8 @@ let waktuMuat = 0;
 let sibuk = 0;
 
 const jam = (t) => new Date(t).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-function infoSegar(teks) {
-  $("infoSegar").textContent = teks !== undefined ? teks : !data ? ""
-    : `Diperbarui pukul ${jam(waktuMuat)}; diperbarui otomatis tiap ${JEDA_SEGAR / 1000} detik.`;
+function infoSegar() {
+  $("infoSegar").textContent = data ? `Diperbarui ${jam(waktuMuat)} · Otomatis tiap ${JEDA_SEGAR / 1000} detik` : "";
 }
 
 async function muat(paksa) {
@@ -775,6 +871,7 @@ async function muat(paksa) {
     sudahMasuk = true;
     if (!d.pertandingan) {          // belum atau tidak lagi berada di pertandingan: tampilkan lobi
       const tadi = !!data;
+      hentikanAnimasiPapan();
       data = null;
       tandaPapan = ""; tandaHasil = ""; tandaHasilPapan = null; pilih = null;
       hentikanAnimasi();
@@ -786,7 +883,7 @@ async function muat(paksa) {
     tandaLobi = "";
     tampilApp();
     pesan("");
-    mungkinAnimasiPapan();
+    mungkinAnimasiPapan().catch((e) => pesan(e.message, true));
     renderRonde();
     renderHasil();
   } catch (e) {
@@ -801,7 +898,24 @@ async function muat(paksa) {
   }
 }
 
+const menuAkun = $("menuAkun");
+
+function tutupMenuAkun(kembaliFokus = false) {
+  if (!menuAkun.open) return;
+  menuAkun.open = false;
+  if (kembaliFokus) $("pemicuMenuAkun").focus();
+}
+
+function tampilAksiPertandingan(tampil) {
+  const bagian = $("menuPertandingan");
+  const tersembunyi = !tampil;
+  if (bagian.classList.contains("sembunyi") === tersembunyi) return;
+  tutupMenuAkun(menuAkun.contains(document.activeElement));
+  bagian.classList.toggle("sembunyi", tersembunyi);
+}
+
 function tampilApp() {
+  tampilAksiPertandingan(true);
   $("viewMuat").classList.add("sembunyi");
   $("viewLogin").classList.add("sembunyi");
   $("viewLobi").classList.add("sembunyi");
@@ -809,7 +923,10 @@ function tampilApp() {
   $("akun").classList.remove("sembunyi");
 }
 function tampilLogin(info) {
+  const fokusLogin = sudahMasuk || !!info;
+  tutupMenuAkun();
   if (pengendali) { pengendali.abort(); pengendali = null; }
+  hentikanAnimasiPapan();
   data = null;
   sudahMasuk = false;
   tandaLobi = "";
@@ -820,27 +937,40 @@ function tampilLogin(info) {
   $("akun").classList.add("sembunyi");
   $("viewLogin").classList.remove("sembunyi");
   $("infoLogin").textContent = info || "";
-  if (info) $("inUser").focus();
+  if (fokusLogin) $("inUser").focus();
 }
 
 async function kirimDengan(tombol, teksSibuk, kerja) {
   if (tombol.disabled) return;
-  const teksAsli = tombol.textContent;
+  const label = tombol.querySelector(".label-aksi") || tombol;
+  const teksAsli = label.textContent;
   tombol.disabled = true;
-  tombol.textContent = teksSibuk;
+  label.textContent = teksSibuk;
   tombol.setAttribute("aria-busy", "true");
   sibuk++;
   try {
     await kerja();
   } finally {
     sibuk--;
-    tombol.textContent = teksAsli;
+    label.textContent = teksAsli;
     tombol.disabled = false;
     tombol.removeAttribute("aria-busy");
   }
 }
 
 // ------------------------------------------------------------------ peristiwa
+document.addEventListener("click", (ev) => {
+  if (!menuAkun.contains(ev.target)) tutupMenuAkun();
+});
+menuAkun.addEventListener("focusout", (ev) => {
+  if (ev.relatedTarget && !menuAkun.contains(ev.relatedTarget)) tutupMenuAkun();
+});
+document.addEventListener("keydown", (ev) => {
+  if (ev.key !== "Escape" || !menuAkun.open) return;
+  ev.preventDefault();
+  tutupMenuAkun(true);
+});
+
 $("formLogin").addEventListener("submit", (ev) => {
   ev.preventDefault();
   $("galatLogin").textContent = "";
@@ -853,17 +983,21 @@ $("formLogin").addEventListener("submit", (ev) => {
     } catch (e) { $("galatLogin").textContent = e.message; }
   });
 });
-$("btnKeluar").addEventListener("click", () => kirimDengan($("btnKeluar"), "Keluar…", async () => {
-  try {
-    await api("/api/keluar", {});
-    tampilLogin("");
-  } catch (e) {
-    if (e.status === 401) tampilLogin("");
-    else pesan(e.message, true);
-  }
-}));
+$("btnKeluar").addEventListener("click", () => {
+  tutupMenuAkun(true);
+  kirimDengan($("btnKeluar"), "Keluar…", async () => {
+    try {
+      await api("/api/keluar", {});
+      tampilLogin("");
+    } catch (e) {
+      if (e.status === 401) tampilLogin("");
+      else pesan(e.message, true, data ? "pesan" : "pesanLobi");
+    }
+  });
+});
 $("btnRondeBaru").addEventListener("click", () => {
   if (!confirm("Mulai permainan baru dari posisi awal? Usulan yang belum dinilai di ronde ini akan ditinggalkan.")) return;
+  tutupMenuAkun(true);
   kirimDengan($("btnRondeBaru"), "Memulai…", async () => {
     try {
       await api("/api/ulang", {});
@@ -900,8 +1034,14 @@ $("btnMundur").addEventListener("click", () => {
   });
 });
 $("btnPutar").addEventListener("click", putarAnimasi);
-gerakDikurangi.addEventListener("change", () => { if (modelAnimasi) putarAnimasi(); });
-$("btnSegar").addEventListener("click", () => kirimDengan($("btnSegar"), "Menyegarkan…", () => muat(true)));
+gerakDikurangi.addEventListener("change", () => {
+  if (gerakDikurangi.matches && animasiPapan) selesaikanAnimasiPapan();
+  if (modelAnimasi) putarAnimasi();
+});
+$("btnSegar").addEventListener("click", () => {
+  tutupMenuAkun(true);
+  kirimDengan($("btnSegar"), "Menyegarkan…", () => muat(true));
+});
 
 
 // ------------------------------------------------------------------ lobi: daftar, buat, gabung, keluar
@@ -914,6 +1054,7 @@ let tandaLobi = "";   // isi daftar yang sedang digambar; daftar hanya digambar 
 
 async function muatLobi(pengguna, info, signal) {
   const l = await api("/api/lobi", undefined, signal);
+  tampilAksiPertandingan(false);
   $("viewMuat").classList.add("sembunyi");
   $("viewLogin").classList.add("sembunyi");
   $("viewApp").classList.add("sembunyi");
@@ -982,6 +1123,7 @@ $("formKode").addEventListener("submit", (ev) => {
 $("btnSegarLobi").addEventListener("click", () => kirimDengan($("btnSegarLobi"), "Menyegarkan…", () => muat(true)));
 $("btnKeluarMatch").addEventListener("click", () => {
   if (!confirm("Keluar dari pertandingan? Usulanmu di ronde ini dibuang. Bila semua pemain keluar, pertandingan berakhir.")) return;
+  tutupMenuAkun(true);
   kirimDengan($("btnKeluarMatch"), "Keluar…", async () => {
     try {
       await api("/api/pertandingan/keluar", {});
@@ -1020,7 +1162,7 @@ $("formDaftar").addEventListener("submit", (ev) => {
 // Dilewati saat belum masuk, tab tidak aktif, permintaan/aksi berjalan, bidak sedang dipilih/diseret,
 // atau animasi papan sedang berjalan.
 function perluSegar() {
-  return sudahMasuk && !document.hidden && !pengendali && !sibuk && !mengirim && !seret && !pilih && !animasiPapanJalan;
+  return sudahMasuk && !document.hidden && !pengendali && !sibuk && !mengirim && !seret && !pilih && !animasiPapan;
 }
 setInterval(() => { if (perluSegar()) muat(false); }, JEDA_SEGAR);
 document.addEventListener("visibilitychange", () => {
