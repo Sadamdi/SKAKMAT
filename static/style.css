@@ -97,10 +97,32 @@ body {
   margin: 0 auto;
   padding: .75rem var(--tepi);
 }
-.merek { display: flex; align-items: center; gap: .625rem; line-height: 1.2; }
-.merek strong { font-size: .98rem; font-weight: 800; letter-spacing: .09em; }
-.merek small { display: block; margin-top: .2rem; color: var(--redup); font-size: .75rem; }
-.logo { display: block; flex: none; }
+.merek {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  min-width: 0;
+  padding: .25rem .5rem .25rem .25rem;
+  margin-left: -.25rem;
+  border-radius: 8px;
+  color: inherit;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.merek:hover { background: var(--sorot); }
+.merek:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
+.merek-teks { display: block; min-width: 0; }
+.merek strong { display: block; font-size: .98rem; font-weight: 800; letter-spacing: .09em; }
+.merek small { display: block; max-width: 62ch; margin-top: .2rem; color: var(--redup); font-size: .75rem; }
+.logo {
+  display: block;
+  flex: none;
+  color: var(--aksen);
+  font-family: "DejaVu Sans", "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", "Arial Unicode MS", sans-serif;
+  font-size: 2.25rem;
+  font-variant-emoji: text;
+  line-height: 1;
+}
 .akun {
   display: flex;
   align-items: center;
@@ -870,6 +892,7 @@ table.peringkat tr.total > * { border-top: 2px solid var(--garis-kuat); font-wei
   :root { --tepi: .75rem; }
   .atas-isi { flex-wrap: nowrap; }
   .merek { flex: none; }
+  .merek small { display: none; }
   .akun > .nama-dm {
     display: block;
     overflow: hidden;
@@ -889,7 +912,7 @@ table.peringkat tr.total > * { border-top: 2px solid var(--garis-kuat); font-wei
 @media (max-width: 22rem) {
   .atas-isi { column-gap: .5rem; }
   .merek, .akun { gap: .5rem; }
-  .merek .logo { width: 2rem; height: 2rem; }
+  .merek .logo { font-size: 1.875rem; }
   .merek small { display: none; }
   .menu-akun > summary { padding-inline: .5rem; }
   .grid-lobi .kartu { padding-inline: .5rem; }
