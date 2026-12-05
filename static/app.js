@@ -583,8 +583,10 @@ async function mungkinAnimasiPapan() {
   if (id === tandaHasilPapan) return;
   tandaHasilPapan = id;
   hentikanAnimasiPapan();
-  if (awal || !h || h.fen_sebelum !== tampilan?.fen) return;
-  const ringkas = `Ronde ${h.nomor} dinilai: kelompok memainkan ${h.pemenang.san}` + (h.lawan ? `, lawan membalas ${h.lawan.san}.` : ".");
+  const ringkas = h ? `Ronde ${h.nomor} dinilai: kelompok memainkan ${h.pemenang.san}` + (h.lawan ? `, lawan membalas ${h.lawan.san}.` : ".") : "";
+  if (awal) return;
+  // Hasil berubah tanpa langkah baru (mis. Ketua kembali ke giliran sebelumnya): pesan papan ikut diperbarui.
+  if (!h || h.fen_sebelum !== tampilan?.fen) { pesanPapan(ringkas); return; }
   if (gerakDikurangi.matches || typeof Element.prototype.animate !== "function") { pesanPapan(ringkas); return; }
   const putaran = { gerakan: [], ringkas };
   animasiPapan = putaran;
@@ -1025,8 +1027,8 @@ $("btnMundur").addEventListener("click", () => {
   kirimDengan($("btnMundur"), "Kembali…", async () => {
     try {
       await api("/api/mundur", {});
-      pesan("Kembali ke giliran sebelumnya.", false);
       await muat(true);
+      pesanPapan("Kembali ke giliran sebelumnya. Semua anggota mengusulkan ulang.");
     } catch (e) {
       if (e.status === 401) return tampilLogin(SESI_HABIS);
       pesan(e.message, true);
