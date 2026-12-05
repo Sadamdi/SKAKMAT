@@ -9,59 +9,139 @@
 </head>
 <body>
 <header class="atas">
-  <div class="merek"><span class="logo" aria-hidden="true">♚&#xFE0E;</span><div><strong>SKAKMAT</strong><small>Sistem Kolaborasi Analis untuk Keputusan Melangkah Antar Tim</small></div></div>
-  <div id="akun" class="akun sembunyi"><span id="identitasAkun" class="nama-dm"></span><button id="btnKeluar" type="button" class="sekunder kecil">Keluar</button></div>
+  <div class="atas-isi">
+    <div class="merek">
+      <img class="logo" src="/favicon.svg" alt="" width="40" height="40">
+      <div><strong>SKAKMAT</strong><small>Catur Konsultasi GDSS</small></div>
+    </div>
+    <div id="akun" class="akun sembunyi">
+      <span id="identitasAkun" class="nama-dm"></span>
+      <details id="menuAkun" class="menu-akun">
+        <summary id="pemicuMenuAkun">
+          <span class="ikon-menu" aria-hidden="true"><span></span></span>
+          Menu
+        </summary>
+        <div class="isi-menu">
+          <div id="menuPertandingan" class="bagian-menu sembunyi" role="group" aria-labelledby="judulMenuPertandingan">
+            <p id="judulMenuPertandingan" class="judul-menu">Pertandingan</p>
+            <button id="btnSegar" type="button" class="aksi-menu">Segarkan</button>
+            <button id="btnRondeBaru" type="button" class="aksi-menu" aria-labelledby="labelRondeBaru" aria-describedby="ketRondeBaru">
+              <span id="labelRondeBaru" class="label-aksi">Permainan baru</span>
+              <small id="ketRondeBaru">Mulai dari posisi awal. Riwayat tetap tersimpan.</small>
+            </button>
+            <button id="btnKeluarMatch" type="button" class="aksi-menu aksi-keluar">Keluar dari pertandingan</button>
+          </div>
+          <div class="bagian-menu" role="group" aria-labelledby="judulMenuAkun">
+            <p id="judulMenuAkun" class="judul-menu">Akun</p>
+            <button id="btnKeluar" type="button" class="aksi-menu aksi-keluar">Keluar dari akun</button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
 </header>
 
 <main>
   <p id="viewMuat" class="kartu memuat" role="status">Memuat data…</p>
 
-  <section id="viewLogin" class="kartu login sembunyi">
-    <h1 id="judulLogin">Masuk</h1>
-    <p class="catatan">Masuk dengan akunmu, atau daftar akun baru. Setelah masuk kamu bisa membuat pertandingan atau bergabung ke pertandingan yang sudah ada (maksimal 3 pemain).</p>
-    <p id="infoLogin" class="pesan" role="status"></p>
-    <form id="formLogin">
-      <label>Nama pengguna<input id="inUser" autocomplete="username" required></label>
-      <label>Kata sandi<input id="inSandi" type="password" autocomplete="current-password" required></label>
-      <button id="btnMasuk" type="submit">Masuk</button>
-      <p id="galatLogin" class="galat" role="alert"></p>
-      <p class="catatan">Belum punya akun? <button id="btnKeDaftar" type="button" class="tautan">Daftar akun baru</button></p>
-    </form>
-    <form id="formDaftar" class="sembunyi">
-      <label>Nama pengguna<input id="dfUser" autocomplete="username" minlength="3" maxlength="20" pattern="[a-z0-9_]{3,20}" required><small class="catatan">3 sampai 20 karakter: huruf kecil, angka, garis bawah.</small></label>
-      <label>Nama tampilan<input id="dfNama" autocomplete="nickname" minlength="2" maxlength="30" required></label>
-      <label>Kata sandi<input id="dfSandi" type="password" autocomplete="new-password" minlength="6" maxlength="100" required><small class="catatan">Minimal 6 karakter.</small></label>
-      <button id="btnDaftar" type="submit">Daftar dan masuk</button>
-      <p id="galatDaftar" class="galat" role="alert"></p>
-      <p class="catatan">Sudah punya akun? <button id="btnKeMasuk" type="button" class="tautan">Masuk</button></p>
-    </form>
+  <section id="viewLogin" class="kartu login sembunyi" aria-labelledby="judulLogin">
+    <div class="login-visual">
+      <p class="login-tajuk">Catur bersama</p>
+      <p class="login-deskripsi">Bentuk tim hingga tiga pemain, usulkan langkah, dan hadapi komputer bersama.</p>
+    </div>
+    <div class="login-isi">
+      <h1 id="judulLogin">Masuk</h1>
+      <p class="catatan login-pengantar">Akses lobi untuk membuat atau bergabung ke pertandingan.</p>
+      <p id="infoLogin" class="pesan" role="status"></p>
+      <form id="formLogin" aria-labelledby="judulLogin">
+        <div class="bidang">
+          <label for="inUser">Nama pengguna</label>
+          <input id="inUser" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+        </div>
+        <div class="bidang">
+          <label for="inSandi">Kata sandi</label>
+          <input id="inSandi" type="password" autocomplete="current-password" required>
+        </div>
+        <button id="btnMasuk" type="submit">Masuk</button>
+        <p id="galatLogin" class="galat" role="alert"></p>
+        <p class="ganti-form">Belum punya akun? <button id="btnKeDaftar" type="button" class="tautan">Daftar akun baru</button></p>
+      </form>
+      <form id="formDaftar" class="sembunyi" aria-labelledby="judulLogin">
+        <div class="bidang">
+          <label for="dfUser">Nama pengguna</label>
+          <input id="dfUser" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="3" maxlength="20" pattern="[a-z0-9_]{3,20}" aria-describedby="ketNamaPengguna" required>
+          <small id="ketNamaPengguna" class="catatan">3–20 karakter. Gunakan huruf kecil, angka, atau garis bawah.</small>
+        </div>
+        <div class="bidang">
+          <label for="dfNama">Nama tampilan</label>
+          <input id="dfNama" autocomplete="nickname" minlength="2" maxlength="30" required>
+        </div>
+        <div class="bidang">
+          <label for="dfSandi">Kata sandi</label>
+          <input id="dfSandi" type="password" autocomplete="new-password" minlength="6" maxlength="100" aria-describedby="ketSandi" required>
+          <small id="ketSandi" class="catatan">Minimal 6 karakter.</small>
+        </div>
+        <button id="btnDaftar" type="submit">Daftar dan masuk</button>
+        <p id="galatDaftar" class="galat" role="alert"></p>
+        <p class="ganti-form">Sudah punya akun? <button id="btnKeMasuk" type="button" class="tautan">Masuk</button></p>
+      </form>
+    </div>
   </section>
 
   <section id="viewLobi" class="sembunyi">
-    <h1 class="sr">Lobi pertandingan</h1>
-    <div id="pesanLobi" class="pesan" role="status"></div>
-    <div class="kartu">
-      <h2>Buat pertandingan</h2>
-      <p class="catatan">Kamu menjadi Ketua pertandingan: hanya Ketua yang menjalankan konsensus (voting Borda). Pertandingan <strong>publik</strong> muncul di daftar di bawah; pertandingan <strong>privat</strong> tidak muncul dan hanya bisa dimasuki dengan kode 5 karakter.</p>
-      <form id="formBuat" class="form-baris">
-        <label>Nama pertandingan<input id="inNamaMatch" maxlength="40" placeholder="mis. Meja Kelompok 2"></label>
-        <label>Gaya mainmu<select id="selGayaBuat"></select></label>
-        <label>Jenis pertandingan<select id="selJenis">
-          <option value="publik">Publik (muncul di daftar)</option>
-          <option value="privat">Privat (hanya lewat kode)</option>
-        </select></label>
-        <button id="btnBuat" type="submit">Buat pertandingan</button>
-      </form>
+    <div class="kepala-lobi">
+      <h1>Lobi pertandingan</h1>
+      <p>Buat pertandingan atau bergabung dengan tim untuk melawan komputer.</p>
     </div>
-    <div class="kartu">
-      <h2>Pertandingan publik yang sedang berlangsung</h2>
-      <div id="daftarMatch" class="daftar-match"></div>
-      <form id="formKode" class="form-baris">
-        <label>Gabung dengan kode<input id="inKode" maxlength="5" placeholder="5 karakter" autocomplete="off"></label>
-        <label>Gaya main<select id="selGayaKode"></select></label>
-        <button id="btnKode" type="submit" class="sekunder">Gabung</button>
-      </form>
-      <p class="catatan"><button id="btnSegarLobi" type="button" class="sekunder kecil">Segarkan daftar</button> Daftar diperbarui otomatis.</p>
+    <div id="pesanLobi" class="pesan" role="status"></div>
+    <div class="grid-lobi">
+      <section class="kartu" aria-labelledby="judulBuat">
+        <h2 id="judulBuat">Buat pertandingan</h2>
+        <p class="catatan">Sebagai Ketua, kamu akan menjalankan konsensus tim dengan voting Borda.</p>
+        <form id="formBuat" class="form-lobi" aria-labelledby="judulBuat">
+          <div class="bidang">
+            <label for="inNamaMatch">Nama pertandingan</label>
+            <input id="inNamaMatch" maxlength="40" placeholder="Contoh: Meja Kelompok 2">
+          </div>
+          <div class="bidang">
+            <label for="selJenis">Visibilitas</label>
+            <select id="selJenis">
+              <option value="publik">Publik · tampil di lobi</option>
+              <option value="privat">Privat · lewat kode</option>
+            </select>
+          </div>
+          <div class="bidang bidang-lebar">
+            <label for="selGayaBuat">Gaya mainmu</label>
+            <select id="selGayaBuat"></select>
+          </div>
+          <button id="btnBuat" class="bidang-lebar" type="submit">Buat pertandingan</button>
+        </form>
+      </section>
+      <section class="kartu" aria-labelledby="judulKode">
+        <h2 id="judulKode">Gabung dengan kode</h2>
+        <p id="ketKode" class="catatan">Masukkan 5 karakter yang dibagikan Ketua pertandingan.</p>
+        <form id="formKode" class="form-lobi" aria-labelledby="judulKode">
+          <div class="bidang bidang-lebar">
+            <label for="inKode">Kode pertandingan</label>
+            <input id="inKode" maxlength="5" placeholder="K7M4P" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="ketKode">
+          </div>
+          <div class="bidang bidang-lebar">
+            <label for="selGayaKode">Gaya main</label>
+            <select id="selGayaKode"></select>
+          </div>
+          <button id="btnKode" class="sekunder bidang-lebar" type="submit">Gabung pertandingan</button>
+        </form>
+      </section>
+      <section class="kartu kartu-publik" aria-labelledby="judulPublik">
+        <div class="kartu-publik-kepala">
+          <div>
+            <h2 id="judulPublik">Pertandingan publik</h2>
+            <p class="catatan">Daftar diperbarui otomatis.</p>
+          </div>
+          <button id="btnSegarLobi" type="button" class="sekunder kecil">Segarkan daftar</button>
+        </div>
+        <div id="daftarMatch" class="daftar-match"></div>
+      </section>
     </div>
   </section>
 
@@ -70,66 +150,91 @@
     <h1 class="sr">Catur konsultasi SKAKMAT</h1>
     <div id="pesan" class="pesan" role="status"></div>
 
-    <section class="kartu ronde" aria-labelledby="judulRonde">
-      <div class="papan-kolom">
+    <section class="ronde" aria-labelledby="judulRonde">
+      <div class="kartu papan-kolom">
         <div class="papan-kepala">
           <h2 id="judulRonde"></h2>
           <p id="giliran" class="giliran"></p>
         </div>
         <div id="papan" class="papan" role="group" aria-label="Papan catur" aria-describedby="petunjuk"></div>
         <p id="pesanPapan" class="pesan-papan" role="status" aria-live="polite"></p>
-        <p id="petunjuk" class="catatan petunjuk">Pilih bidak putih, lalu pilih petak tujuan; bisa juga diseret. Dengan keyboard: Tab ke bidak, Enter untuk memilih, Tab ke petak tujuan, Enter untuk mengusulkan, Esc untuk batal.</p>
+        <p id="petunjuk" class="catatan petunjuk">Pilih bidak putih, lalu pilih petak tujuan atau seret bidaknya. Dengan keyboard, gunakan <kbd>Tab</kbd> dan <kbd>Enter</kbd> untuk memilih serta <kbd>Esc</kbd> untuk batal.</p>
       </div>
 
-      <aside class="panel" aria-label="Status ronde">
-        <p id="infoMatch" class="info-match"></p>
-        <p id="selesai" class="selesai sembunyi" role="status"></p>
-        <h3>Usulan Anda</h3>
-        <p id="usulanSaya" class="usulan-saya"></p>
-        <h3>Tim</h3>
-        <p id="ringkasStatus" class="ringkas" role="status"></p>
-        <ul id="status" class="status"></ul>
-        <p class="catatan">Usulan anggota lain baru terlihat setelah semua anggota pertandingan ini mengusulkan, supaya tiap usulan tetap independen. Anggota baru bisa bergabung dan anggota bisa keluar kapan saja; bila semua keluar, pertandingan berakhir otomatis. Setelah usulan ketiga masuk, penilaian individual tiap anggota muncul otomatis; Ketua lalu menjalankan konsensus (voting Borda).</p>
-        <h3>Riwayat langkah</h3>
-        <p id="riwayat" class="riwayat"></p>
-        <div class="aksi">
-          <button id="btnKonsensus" type="button" class="sembunyi">Jalankan konsensus (voting Borda)</button>
-          <button id="btnMundur" type="button" class="sekunder sembunyi">Kembali ke giliran sebelumnya</button>
+      <aside class="kartu panel" aria-label="Status ronde">
+        <div class="panel-kepala">
+          <div class="judul-match">
+            <h3 id="infoMatch" class="info-match"></h3>
+            <span id="jenisMatch" class="jenis-match"></span>
+          </div>
+          <dl class="meta-match">
+            <div><dt>Kode pertandingan</dt><dd id="kodeMatch" class="kode-match"></dd></div>
+            <div><dt>Pemain</dt><dd id="jumlahPemain"></dd></div>
+          </dl>
         </div>
-        <p id="ketKonsensus" class="catatan sembunyi"></p>
-        <div class="aksi">
-          <button id="btnRondeBaru" type="button" class="sekunder" aria-describedby="ketRondeBaru">Permainan baru</button>
-          <button id="btnKeluarMatch" type="button" class="sekunder">Keluar dari pertandingan</button>
-          <button id="btnSegar" type="button" class="sekunder kecil">Segarkan</button>
+        <div class="bagian-panel">
+          <p id="selesai" class="selesai sembunyi" role="status"></p>
+          <h3>Usulan Anda</h3>
+          <div id="usulanSaya" class="usulan-saya">
+            <code id="langkahSaya" class="langkah-saya sembunyi"></code>
+            <div>
+              <strong id="statusUsulan"></strong>
+              <p id="petunjukUsulan" class="catatan"></p>
+            </div>
+          </div>
         </div>
-        <p id="ketRondeBaru" class="catatan">Permainan baru memulai lagi dari posisi awal. Riwayat permainan sebelumnya tetap tersimpan di server.</p>
-        <p id="infoSegar" class="catatan"></p>
+        <div class="bagian-panel">
+          <div class="judul-bagian-panel">
+            <h3>Anggota tim</h3>
+            <span id="ringkasStatus" class="ringkas-status" role="status"></span>
+          </div>
+          <progress id="progresTim" class="progres-tim" aria-label="Progres usulan tim" value="0"></progress>
+          <ul id="status" class="status" role="list"></ul>
+          <p id="tahapTim" class="tahap-tim" role="status"></p>
+          <p id="petunjukPengusul" class="catatan sembunyi">Inisial pada papan menunjukkan pengusul setiap langkah.</p>
+        </div>
+        <div class="bagian-panel">
+          <h3 id="judulRiwayat">Riwayat langkah</h3>
+          <p id="riwayatKosong" class="riwayat-kosong">Belum ada langkah.</p>
+          <div id="wadahRiwayat" class="gulir riwayat-gulir sembunyi" role="region" aria-labelledby="judulRiwayat" tabindex="0">
+            <table id="riwayat" class="riwayat"></table>
+          </div>
+          <div class="aksi aksi-ronde">
+            <button id="btnKonsensus" type="button" class="sembunyi">Jalankan konsensus (voting Borda)</button>
+            <button id="btnMundur" type="button" class="sekunder sembunyi">Kembali ke giliran sebelumnya</button>
+          </div>
+        </div>
+        <p id="infoSegar" class="panel-segar"></p>
       </aside>
     </section>
 
     <section id="kartuIndividual" class="kartu hasil sembunyi" aria-labelledby="judulIndividual">
       <h2 id="judulIndividual">Penilaian individual</h2>
-      <p class="catatan">Setiap anggota sudah dinilai sendiri-sendiri: nilai C1 sampai C5 tiap usulan diukur mesin, lalu TOPSIS dijalankan dengan bobot gaya main masing-masing anggota. Konsensus kelompok (voting Borda) baru dijalankan oleh Ketua sesudah ini.</p>
+      <p class="catatan">Mesin mengukur nilai C1–C5 setiap usulan. TOPSIS memakai bobot gaya main masing-masing anggota untuk menentukan peringkat.</p>
       <ul id="daftarUsulanInd" class="daftar-usulan"></ul>
-      <div class="gulir"><table id="tabelKriteriaInd"></table></div>
+      <p id="ketTabelIndividual" class="catatan petunjuk-tabel">Geser tabel ke samping untuk melihat semua kolom.</p>
+      <div class="gulir" tabindex="0" role="region" aria-label="Nilai kriteria penilaian individual" aria-describedby="ketTabelIndividual"><table id="tabelKriteriaInd"></table></div>
       <div id="tigaIndividual" class="tiga-topsis"></div>
       <p id="infoKonsensus" class="catatan" role="status"></p>
     </section>
 
     <section id="kartuHasil" class="kartu hasil" aria-labelledby="judulHasil">
       <h2 id="judulHasil">Hasil penilaian</h2>
-      <p id="belumHasil" class="catatan">Belum ada ronde yang dinilai di permainan ini. Hasil muncul di sini setelah ketiga anggota mengusulkan langkah dan Ketua menjalankan konsensus.</p>
+      <p id="belumHasil" class="catatan hasil-kosong">Hasil ronde akan muncul setelah semua anggota mengusulkan langkah dan Ketua menjalankan konsensus.</p>
       <div id="isiHasil" class="sembunyi">
-        <p id="pemenang" class="pemenang"></p>
-        <p id="banding" class="banding"></p>
+        <div class="hasil-utama">
+          <p id="pemenang" class="pemenang"></p>
+          <p id="banding" class="banding"></p>
+        </div>
 
-        <h3>1. Usulan anggota</h3>
+        <h3>Usulan anggota</h3>
         <ul id="daftarUsulan" class="daftar-usulan"></ul>
 
-        <h3>2. Nilai kriteria C1–C5, diukur mesin</h3>
-        <p class="penanda-engine"><strong>Diukur mesin, bukan dipilih mesin.</strong> Nilai C1–C5 dihitung otomatis (python-chess dan Stockfish) dari posisi <em>setelah</em> tiap langkah, pada skala 1–5. Mesin hanya mengukur. Yang memilih langkah adalah TOPSIS menurut gaya tiap anggota, lalu voting Borda.</p>
+        <h3>Kriteria langkah C1–C5</h3>
+        <p class="penanda-engine">Setiap usulan dinilai pada skala 1–5 dari posisi yang dihasilkan. TOPSIS mengurutkan usulan per anggota, lalu voting Borda menentukan langkah tim.</p>
         <p id="sumberKriteria" class="catatan"></p>
-        <div class="gulir"><table id="tabelKriteria"></table></div>
+        <p id="ketTabelHasil" class="catatan petunjuk-tabel">Geser tabel ke samping untuk melihat semua kolom.</p>
+        <div class="gulir" tabindex="0" role="region" aria-label="Nilai kriteria hasil ronde" aria-describedby="ketTabelHasil"><table id="tabelKriteria"></table></div>
         <details class="rincian">
           <summary>Rincian pengukuran tiap kriteria</summary>
           <ul class="cara">
@@ -139,15 +244,15 @@
             <li><strong>C4 Peluang serangan</strong> (benefit): bidak lawan yang diserang, skak, dan mobilitas tim.</li>
             <li><strong>C5 Risiko serangan balik</strong> (cost, makin besar makin buruk): tangkapan menguntungkan dan langkah skak yang tersedia bagi lawan.</li>
           </ul>
-          <div class="gulir"><table id="tabelRincian"></table></div>
+          <div class="gulir" tabindex="0" role="region" aria-label="Rincian pengukuran kriteria"><table id="tabelRincian"></table></div>
         </details>
 
-        <h3>3. TOPSIS menurut gaya tiap anggota</h3>
-        <p class="catatan">Nilai C1–C5 sama untuk semua anggota. Yang berbeda adalah bobotnya: tiap gaya menekankan kriteria yang berbeda, sehingga peringkat ketiganya bisa berbeda.</p>
+        <h3>Peringkat TOPSIS per anggota</h3>
+        <p class="catatan">Semua anggota memakai nilai C1–C5 yang sama. Bobot setiap gaya main bisa menghasilkan peringkat berbeda.</p>
         <div id="tigaTopsis" class="tiga-topsis"></div>
 
-        <h3>4. Konsensus kelompok: voting Borda</h3>
-        <div class="gulir"><table id="tabelBorda"></table></div>
+        <h3>Konsensus kelompok dengan voting Borda</h3>
+        <div class="gulir" tabindex="0" role="region" aria-label="Poin konsensus Borda"><table id="tabelBorda"></table></div>
         <p id="aturanSeri" class="catatan"></p>
 
         <section id="animasi" class="animasi" aria-labelledby="judulAnimasi">
@@ -158,15 +263,14 @@
           <p id="ketAnimasi" class="catatan"></p>
           <p id="langkahAnim" class="langkah-anim" aria-hidden="true"></p>
           <div id="batang" class="batang" aria-hidden="true"></div>
-          <div class="gulir"><table id="tabelPeringkat" class="peringkat"></table></div>
+          <div class="gulir" tabindex="0" role="region" aria-label="Peringkat gabungan anggota"><table id="tabelPeringkat" class="peringkat"></table></div>
         </section>
 
         <section id="pembanding" class="pembanding" aria-labelledby="judulPembanding">
           <h4 id="judulPembanding">Pembanding: penilaian engine sendiri</h4>
           <p id="statusEngine" class="status-engine" role="status"></p>
-          <div id="wadahEngine" class="gulir sembunyi"><table id="tabelEngine"></table></div>
+          <div id="wadahEngine" class="gulir sembunyi" tabindex="0" role="region" aria-label="Pembanding penilaian engine"><table id="tabelEngine"></table></div>
         </section>
-        <p class="catatan">Hasil ini mencerminkan kesepakatan kelompok, bukan jaminan langkah terbaik atau kemenangan.</p>
       </div>
     </section>
   </div>
