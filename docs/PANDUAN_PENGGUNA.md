@@ -81,7 +81,7 @@ Ketua menekan **Jalankan konsensus (voting Borda)**. Anggota lain melihat "menun
 orang melihat tabel Borda, animasi poin, langkah pemenang, dan balasan lawan. Ronde berikutnya langsung dibuka.
 
 ### 4.7 Keluar dan bergabung lagi
-- **Keluar dari pertandingan** (kembali ke lobi) atau **Keluar** (akun). Yang keluar tidak ditunggu.
+- **Keluar dari pertandingan** atau **Keluar dari akun** lewat **Menu** di kanan atas. Yang keluar tidak ditunggu.
 - Ketua keluar: anggota paling awal menjadi Ketua.
 - Semua keluar: pertandingan **berakhir otomatis**.
 - Diam (tidak ada aktivitas) 2 menit dianggap keluar. Jangan biarkan tab tersembunyi terlalu lama.
@@ -105,7 +105,7 @@ Tiga pemain, Ketua = A1 (Menyerang), A2 (Seimbang), A3 (Bertahan).
 | Alamat tidak bisa dibuka | skrip pemilik sudah berhenti atau alamat berubah. Minta alamat baru |
 | "Penilaian otomatis tidak bisa dijalankan" | python-chess tidak terpasang di server |
 | Lawan terasa lemah | Stockfish tidak ditemukan; set `SKAKMAT_STOCKFISH=<lokasi>` |
-| Ingin mengulang dari awal | hapus `skakmat.db` (server mati dulu), atau tombol **Ronde baru** |
+| Ingin mengulang dari awal | hapus `skakmat.db` (server mati dulu), atau **Permainan baru** di Menu |
 
 ## 7. Untuk dosen/penilai: cara memverifikasi
 

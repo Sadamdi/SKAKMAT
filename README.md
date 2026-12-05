@@ -28,6 +28,10 @@ kapan saja; bila semua pemain keluar (atau diam 2 menit), pertandingan **berakhi
 
 ---
 
+![Halaman pertandingan SKAKMAT](docs/gambar/v2/12_semua_terkirim_penanda.jpg)
+
+---
+
 ## ✨ Fitur Unggulan
 
 | Fitur | Keterangan |
@@ -353,6 +357,18 @@ Hasil mencerminkan kesepakatan kelompok, bukan jaminan langkah terbaik atau keme
 
 ## Tampilan (front end)
 
+Panduan bergambar lengkap ada di [docs/TUTORIAL_LENGKAP.md](docs/TUTORIAL_LENGKAP.md). Ringkasnya:
+
+- **Header**: logo raja catur, SKAKMAT dan kepanjangannya; logo dan nama bisa ditekan untuk kembali ke halaman utama.
+  Semua aksi (Segarkan, Permainan baru, Keluar dari pertandingan, Keluar dari akun) ada di **Menu** kanan atas.
+- **Halaman masuk** dua kolom, **lobi** tiga kartu (buat pertandingan dengan visibilitas publik/privat, gabung dengan
+  kode, daftar pertandingan publik).
+- **Panel pertandingan**: label Publik/Privat, kode, jumlah pemain, kartu Usulan Anda, bar progres usulan tim,
+  status Terkirim/Menunggu, dan **tabel riwayat** Giliran/Putih/Hitam.
+- **Papan**: inisial pengusul tampil di petak tujuan setelah penilaian; langkah pemenang dan balasan lawan dianimasikan
+  dengan bidak yang bergeser.
+- **Tampilan ponsel** rapi mulai lebar 320 px.
+
 Front end ada di `static/` dan hanya memakai HTML, CSS, dan JavaScript biasa (tanpa framework, tanpa
 build step).
 
@@ -374,7 +390,7 @@ build step).
   sudah tampil sebelum animasi selesai, dan `prefers-reduced-motion` dihormati (langsung posisi
   akhir, tanpa animasi).
 - **Ronde otomatis:** setelah penilaian, papan menganimasikan usulan → langkah pemenang → balasan
-  lawan, lalu ronde baru siap. Ada tombol **Ronde baru** untuk mulai ulang manual.
+  lawan, lalu ronde baru siap. Ada **Permainan baru** di Menu untuk mulai ulang manual.
 - **Penyegaran otomatis** tiap 4 detik, satu permintaan sekali jalan, berhenti saat tab tidak aktif.
   Ada keterangan waktu pembaruan terakhir dan tombol **Segarkan** manual.
 - **Status memuat**, **sesi habis** (kembali ke halaman masuk), dan **tombol nonaktif** selama

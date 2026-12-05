@@ -10,100 +10,143 @@ Dokumen terkait: [PANDUAN_PENGGUNA.md](PANDUAN_PENGGUNA.md) (menyalakan server),
 
 ## Bagian A. Memakai aplikasi
 
-### A1. Masuk atau daftar
+### A1. Header dan menu
 
-![Halaman masuk dan daftar](gambar/12_login_dan_daftar.jpg)
+![Header dengan menu terbuka](gambar/v2/08_menu_navbar.jpg)
 
-Isi nama pengguna dan kata sandi, atau klik **Daftar akun baru** (nama pengguna 3 sampai 20 karakter huruf
-kecil, angka, atau garis bawah; kata sandi minimal 6 karakter). Akun demo: `anggota1`, `anggota2`, `anggota3`.
+Kiri atas: logo raja catur, **SKAKMAT**, dan kepanjangannya (Sistem Kolaborasi Analis untuk Keputusan Melangkah
+Antar Tim). Logo dan nama bisa ditekan untuk kembali ke halaman utama: lobi bila kamu tidak sedang bertanding, atau
+halaman pertandinganmu bila kamu masih anggota sebuah pertandingan.
 
-### A2. Lobi
+Kanan atas: identitas akun (inisial, nama, gaya main, penanda Ketua) dan tombol **Menu**. Isi menu menyesuaikan halaman:
 
-![Lobi setelah daftar](gambar/13_lobi_setelah_daftar.jpg)
+| Di halaman | Isi Menu |
+|---|---|
+| Lobi | Keluar dari akun |
+| Pertandingan | Segarkan, Permainan baru, Keluar dari pertandingan, Keluar dari akun |
 
-Setelah masuk kamu berada di **lobi**. Dua pilihan: **buat pertandingan** (kamu menjadi **Ketua**) atau
-**gabung dengan kode** dari temanmu. Pilih juga **gaya main** (Menyerang, Seimbang, Bertahan).
+Menu tertutup saat kamu menekan di luar menu atau tombol Esc.
 
-![Daftar pertandingan di lobi](gambar/14_lobi_daftar_pertandingan.jpg)
+### A2. Masuk atau daftar
 
-Daftar pertandingan yang berjalan menampilkan nama, kode, jumlah pemain (maksimal 3), Ketua, dan gaya yang
-masih kosong. Pilih gaya lalu klik **Gabung**. Satu pemain hanya boleh di satu pertandingan.
+![Halaman masuk](gambar/v2/01_masuk.jpg)
 
-### A3. Papan dan status tim
+Isi nama pengguna dan kata sandi. Akun demo: `anggota1`, `anggota2`, `anggota3`, kata sandi `test123`.
 
-![Papan ronde 1, tampilan Ketua](gambar/02_papan_ronde1_ketua.jpg)
+![Form daftar akun baru](gambar/v2/02_daftar.jpg)
 
-Kamu memegang bidak putih melawan komputer. Panel di kanan memuat kode pertandingan, daftar anggota (dengan
-gaya dan penanda **Ketua**), serta riwayat langkah.
+**Daftar akun baru**: nama pengguna 3 sampai 20 karakter (huruf kecil, angka, garis bawah), nama tampilan, kata sandi
+minimal 6 karakter. Setelah mendaftar kamu langsung masuk.
 
-![Panel pertandingan](gambar/15_panel_pertandingan_ketua_dan_anggota.jpg)
+### A3. Lobi
 
-Panel **Tim** menunjukkan siapa yang sudah mengusulkan (centang hijau). Usulan anggota lain disembunyikan
-sampai semua mengusulkan, supaya tidak saling memengaruhi.
+![Lobi](gambar/v2/03_lobi.jpg)
 
-### A4. Mengusulkan langkah
+Tiga kartu:
 
-![Memilih bidak, petak tujuan ditandai](gambar/03_pilih_bidak_langkah_sah.jpg)
+| Kartu | Fungsi |
+|---|---|
+| Buat pertandingan | Nama, **Visibilitas** (Publik: tampil di lobi, Privat: hanya lewat kode), gaya mainmu. Pembuat menjadi **Ketua**. |
+| Gabung dengan kode | Kode 5 karakter dan gaya main. Satu-satunya cara masuk pertandingan privat. |
+| Pertandingan publik | Daftar pertandingan yang berlangsung: kode, Ketua, anggota, jumlah pemain, gaya yang masih kosong, tombol Gabung. Diperbarui tiap 4 detik. |
 
-1. Klik bidak putih. Petak tujuan yang sah ditandai.
-2. Klik petak tujuan (atau seret bidak). Usulanmu terkirim.
-3. Boleh diganti selama belum semua anggota mengusulkan.
+![Pertandingan publik di lobi](gambar/v2/04_lobi_daftar_publik.jpg)
+
+Maksimal 3 pemain per pertandingan, satu pemain hanya di satu pertandingan, tiap pemain gaya berbeda.
+
+### A4. Halaman pertandingan
+
+![Halaman pertandingan di posisi awal](gambar/v2/05_pertandingan_awal.jpg)
+
+Papan di kiri, panel status di kanan. Setiap permainan baru dimulai dari **posisi awal catur biasa**. Panel memuat:
+
+- **Kepala**: nama pertandingan, label Publik/Privat, kode, jumlah pemain.
+- **Usulan Anda**: langkah yang kamu usulkan dan statusnya (belum ada, terkirim, terkunci).
+- **Anggota tim**: bar progres (misalnya 2/3 usulan) dan status Terkirim/Menunggu tiap anggota.
+- **Riwayat langkah**: tabel Giliran, Putih, Hitam; baris terbaru ditandai.
+- **Tombol Ketua**: Jalankan konsensus dan Kembali ke giliran sebelumnya.
+
+### A5. Mengusulkan langkah
+
+![Memilih pion e2](gambar/v2/06_pilih_bidak.jpg)
+
+1. Tekan bidak putih; petak tujuan yang sah ditandai titik.
+2. Tekan petak tujuan (atau seret bidak). Usulan terkirim.
+3. Usulan masih bisa diganti sampai penilaian selesai; usulan anggota lain disembunyikan sampai semua mengusulkan.
 4. Keyboard: Tab ke bidak, Enter, Tab ke petak tujuan, Enter, Esc untuk batal.
 
-![Semua sudah mengusulkan](gambar/04_semua_sudah_mengusulkan.jpg)
+Gambar berikutnya memakai ronde contoh di pembukaan Giuoco Piano (sama dengan Bagian B), dengan usulan
+A2 Seimbang **d3**, A3 Bertahan **O-O**, A1 Menyerang (Ketua) **d4**.
 
-Begitu anggota terakhir mengusulkan, usulan **terkunci** dan penilaian individual dibuat otomatis.
+![Dua dari tiga anggota sudah mengusulkan](gambar/v2/11_menunggu_usulan.jpg)
 
-### A5. Penilaian individual
+### A6. Penilaian individual
 
-![Penilaian individual: nilai C1 sampai C5](gambar/05_penilaian_individual_c1_c5.jpg)
+![Inisial pengusul di papan](gambar/v2/12_semua_terkirim_penanda.jpg)
 
-Tabel ini adalah **matriks keputusan**: baris = usulan (d3, O-O, d4), kolom = lima kriteria, nilai 1 sampai 5
-yang diukur mesin dari papan. Semua anggota melihat angka yang sama. C5 berwarna khusus karena berjenis
-**cost** (makin kecil makin baik).
+Begitu usulan terakhir masuk, usulan dikunci dan penilaian dibuat otomatis. Inisial pengusul (A1/A2/A3) muncul di
+petak tujuan setiap usulan.
 
-![TOPSIS per anggota dan tombol konsensus](gambar/06_topsis_dan_tombol_konsensus.jpg)
+![Kartu penilaian individual](gambar/v2/13_penilaian_c1_c5.jpg)
 
-Di bawahnya ada satu tabel TOPSIS per anggota (bobot sesuai gayanya) dengan kolom D+, D−, V, dan peringkat.
-Tombol **Jalankan konsensus (voting Borda)** hanya muncul di akun Ketua.
+Kartu **Penilaian individual**: matriks C1 sampai C5 dari mesin (C5 berwarna khusus karena cost) dan satu tabel TOPSIS
+per anggota (D+, D−, V, peringkat) dengan bobot gaya masing-masing.
 
-### A6. Anggota biasa menunggu Ketua
+### A7. Konsensus oleh Ketua
 
-![Tampilan anggota menunggu Ketua](gambar/10_tampilan_anggota_menunggu_ketua.jpg)
+![Tombol konsensus](gambar/v2/15_tombol_konsensus.jpg)
 
-![Anggota tanpa tombol konsensus](gambar/11_anggota_tanpa_tombol_konsensus.jpg)
+Tombol **Jalankan konsensus (voting Borda)** ada di bawah Riwayat langkah, hanya di akun Ketua.
 
-Akun anggota tidak punya tombol konsensus. Server juga menolaknya dengan HTTP 403 bila dipaksa lewat API.
+![Anggota menunggu Ketua](gambar/v2/14_anggota_menunggu_ketua.jpg)
 
-### A7. Hasil konsensus
+Anggota lain melihat "Penilaian selesai. Menunggu Ketua menjalankan konsensus." Server menolak konsensus dari anggota
+biasa dengan HTTP 403.
 
-![Hasil penilaian ronde 1](gambar/08_hasil_penilaian.jpg)
+### A8. Hasil penilaian
 
-![Voting Borda dan animasi penggabungan](gambar/09_voting_borda.jpg)
+![Hasil penilaian bagian atas](gambar/v2/17a_hasil_atas.jpg)
 
-Semua akun melihat tabel Borda (dukungan usulan, poin, nilai, peringkat) dan animasi: batang bertumpuk
-menunjukkan poin tiap anggota ditambahkan satu per satu sampai pemenang jelas. Tekan **Putar ulang** untuk
-mengulang animasi.
+Bagian atas: langkah terpilih dan balasan lawan, kalimat siapa memilih apa, usulan anggota, matriks kriteria,
+TOPSIS per anggota.
 
-![Hasil dan tombol keluar](gambar/16_hasil_konsensus_tombol_keluar.jpg)
+![Voting Borda](gambar/v2/17b_borda.jpg)
 
-### A8. Ronde berikutnya
+Bagian bawah: tabel Borda (d4 4,3194, d3 3,7491, O-O 1,0693), aturan seri, grafik batang sumbangan poin tiap anggota
+dengan rincian hitungan (bobot peringkat × V). **Putar ulang** memutar ulang animasinya.
 
-![Ronde 2 setelah konsensus](gambar/07_ronde2_setelah_konsensus.jpg)
+### A9. Ronde berikutnya
 
-Langkah pemenang (d4) dimainkan, Stockfish membalas (exd4), dan ronde 2 langsung terbuka. Ulangi sampai
-permainan selesai (skakmat, pat, atau remis). **Ronde baru** memulai ulang dari posisi awal.
+![Ronde 2](gambar/v2/16_ronde2_riwayat_kembali.jpg)
 
-### A9. Keluar dan bergabung lagi
+Langkah pemenang dimainkan dengan animasi bidak bergeser, Stockfish membalas, dan ronde berikutnya terbuka. Riwayat
+bertambah satu baris. Semua anggota melihat papan yang sama:
 
-![Lobi setelah keluar](gambar/17_lobi_setelah_keluar.jpg)
+![Anggota lain melihat hasil](gambar/v2/18_anggota_melihat_hasil.jpg)
 
-Tombol **Keluar dari pertandingan** mengembalikanmu ke lobi; pertandingan tetap berjalan untuk yang lain.
+### A10. Kembali ke giliran sebelumnya
 
-![Pembuat menjadi Ketua](gambar/18_pembuat_menjadi_ketua.jpg)
+![Tombol kembali](gambar/v2/19_tombol_kembali.jpg)
 
-Pemain yang membuat pertandingan otomatis menjadi Ketua. Bila Ketua keluar, anggota yang paling awal bergabung
-menjadi Ketua. Bila semua keluar (atau diam 2 menit), pertandingan **berakhir otomatis**.
+Mulai giliran kedua, Ketua punya tombol **Kembali ke giliran sebelumnya**. Setelah konfirmasi, giliran berjalan dibuang
+dan giliran sebelumnya dibuka lagi tanpa konsensus, penilaian, dan usulan.
+
+![Setelah kembali](gambar/v2/20_setelah_kembali.jpg)
+
+### A11. Keluar dan bergabung lagi
+
+Pilih **Keluar dari pertandingan** di Menu untuk kembali ke lobi; pertandingan tetap berjalan untuk yang lain. Bila
+Ketua keluar, anggota yang bergabung paling awal menjadi Ketua. Bila semua keluar, logout, atau diam 2 menit,
+pertandingan **berakhir otomatis**.
+
+### A12. Tampilan di ponsel
+
+| Lobi | Pertandingan |
+|---|---|
+| ![Lobi di ponsel](gambar/v2/09_hp_lobi.jpg) | ![Pertandingan di ponsel](gambar/v2/10_hp_pertandingan.jpg) |
+
+Tata letak menyesuaikan layar mulai lebar 320 piksel tanpa geser ke samping; kepanjangan nama disembunyikan agar
+header tetap satu baris.
 
 ---
 
